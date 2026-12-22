@@ -58,6 +58,15 @@ namespace UnityAccess
             OpenInternal(objectType, onSelected, currentValue, scope);
         }
 
+        /// <summary>Opens a selector containing only project assets of the requested type.</summary>
+        public static void OpenAssets(
+            Type objectType,
+            UnityEngine.Object currentValue,
+            Action<UnityEngine.Object> onSelected)
+        {
+            OpenInternal(objectType, onSelected, currentValue, ObjectReferenceScope.Assets);
+        }
+
         /// <summary>Opens a selector containing only loaded scene GameObjects.</summary>
         public static void OpenSceneGameObject(
             UnityEngine.Object currentValue,

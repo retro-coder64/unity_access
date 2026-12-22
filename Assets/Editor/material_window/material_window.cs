@@ -16,6 +16,7 @@ namespace UnityAccess
         // This ordered list is the keyboard focus model. Unity IMGUI focus is not exposed
         // reliably to NVDA, so selection, speech, activation, and scrolling are explicit.
         private readonly List<ControlEntry> controls = new List<ControlEntry>();
+        private readonly HashSet<string> editedPropertyNames = new HashSet<string>(StringComparer.Ordinal);
         private readonly AccessibleTextEdit textEdit = new AccessibleTextEdit();
         private Material material;
         private Shader shader;
@@ -77,6 +78,7 @@ namespace UnityAccess
             materialName = "New Material";
             shader = null;
             controls.Clear();
+            editedPropertyNames.Clear();
             textEdit.End();
             selectedIndex = 0;
             topLevelIndex = 0;
@@ -147,6 +149,7 @@ namespace UnityAccess
             pendingCreatePath = string.Empty;
             materialName = System.IO.Path.GetFileNameWithoutExtension(createPath);
             shader = null;
+            editedPropertyNames.Clear();
             RebuildControls();
             Focus();
             Repaint();
@@ -156,7 +159,7 @@ namespace UnityAccess
 
         private void BeginEdit()
         {
-            ObjectSelector.Open(typeof(Material), this, null, OnMaterialSelected);
+            ObjectSelector.OpenAssets(typeof(Material), null, OnMaterialSelected);
         }
 
         private void OnMaterialSelected(UnityEngine.Object selectedObject)
@@ -168,9 +171,20 @@ namespace UnityAccess
                 return;
             }
 
+            // Imported, package, and in-memory materials do not have a writable .mat project asset.
+            string selectedPath = AssetDatabase.GetAssetPath(selectedMaterial);
+            if (string.IsNullOrEmpty(selectedPath) ||
+                !selectedPath.StartsWith("Assets/", StringComparison.OrdinalIgnoreCase) ||
+                !selectedPath.EndsWith(".mat", StringComparison.OrdinalIgnoreCase))
+            {
+                Speak("Choose a saved .mat material asset from the project.");
+                return;
+            }
+
             ReleaseUnsavedMaterial();
             material = selectedMaterial;
             shader = material.shader;
+            editedPropertyNames.Clear();
             materialName = material.name;
             createPath = string.Empty;
             createMode = false;
@@ -318,7 +332,9 @@ namespace UnityAccess
                 return;
             }
             textEdit.End();
-            Speak(entry.Label + " set to " + GetControlValue(entry) + ".");
+            if (!createMode && !SaveMaterial(false)) return;
+            Speak(entry.Label + " set to " + GetControlValue(entry) +
+                (createMode ? ". Activate Create and save material to keep this change." : " and saved."));
             Repaint();
         }
 
@@ -332,10 +348,20 @@ namespace UnityAccess
             }
 
             shader = selectedShader;
+            // Properties from the previous shader are no longer pending edits.
+            editedPropertyNames.Clear();
             if (material == null) material = new Material(shader);
-            else material.shader = shader;
+            else
+            {
+                Undo.RecordObject(material, "Unity Access change shader");
+                material.shader = shader;
+            }
+            EditorUtility.SetDirty(material);
             RebuildControls(ControlKind.Shader);
-            Speak("Shader changed to " + shader.name + ". Properties refreshed. " + CurrentControlDescription());
+            if (!createMode && !SaveMaterial(false)) return;
+            Speak("Shader changed to " + shader.name +
+                (createMode ? ". Activate Create and save material to keep this change. " : ". Saved. ") +
+                "Properties refreshed. " + CurrentControlDescription());
             Repaint();
         }
 
@@ -344,15 +370,32 @@ namespace UnityAccess
             Texture current = material.GetTexture(entry.PropertyName);
             string propertyName = entry.PropertyName;
             string label = entry.Label;
-            ObjectSelector.Open(typeof(Texture), material, current, value =>
+            ObjectSelector.OpenAssets(typeof(Texture), current, value =>
             {
-                if (value != null && !EditorUtility.IsPersistent(value))
+                Texture selectedTexture = value as Texture;
+                if (value != null && (selectedTexture == null || !AssetDatabase.Contains(selectedTexture)))
                 {
                     Speak("Select a Texture asset from the project, or None.");
                     return;
                 }
-                material.SetTexture(propertyName, value as Texture);
-                Speak(label + " set to " + (value == null ? "None" : value.name) + ".");
+                if (material == null || !material.HasProperty(propertyName))
+                {
+                    ReportError(label + " is no longer available on this material.");
+                    return;
+                }
+                Undo.RecordObject(material, "Unity Access edit " + label);
+                material.SetTexture(propertyName, selectedTexture);
+                if (!SameTexture(material.GetTexture(propertyName), selectedTexture))
+                {
+                    ReportError(label + " could not be assigned to this material.");
+                    return;
+                }
+                EditorUtility.SetDirty(material);
+                editedPropertyNames.Add(propertyName);
+                string textureName = value == null ? "None" : value.name;
+                if (!createMode && !SaveMaterial(false)) return;
+                Speak(label + " set to " + textureName +
+                    (createMode ? ". Activate Create and save material to keep this change." : " and saved."));
                 Repaint();
             });
         }
@@ -377,6 +420,10 @@ namespace UnityAccess
 
         private void AddPropertyControls(int propertyIndex)
         {
+            // Hidden shader fields include obsolete aliases such as URP Lit's _MainTex.
+            if ((shader.GetPropertyFlags(propertyIndex) & ShaderPropertyFlags.HideInInspector) != 0)
+                return;
+
             string name = shader.GetPropertyName(propertyIndex);
             string description = shader.GetPropertyDescription(propertyIndex);
             string label = string.IsNullOrWhiteSpace(description) ? name : description;
@@ -438,7 +485,10 @@ namespace UnityAccess
             {
                 int integerValue;
                 if (!int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out integerValue)) return false;
+                Undo.RecordObject(material, "Unity Access edit " + entry.Label);
                 material.SetInt(entry.PropertyName, integerValue);
+                EditorUtility.SetDirty(material);
+                editedPropertyNames.Add(entry.PropertyName);
                 return true;
             }
 
@@ -452,74 +502,208 @@ namespace UnityAccess
                     Vector2 limits = shader.GetPropertyRangeLimits(entry.PropertyIndex);
                     number = Mathf.Clamp(number, limits.x, limits.y);
                 }
+                Undo.RecordObject(material, "Unity Access edit " + entry.Label);
                 material.SetFloat(entry.PropertyName, number);
+                EditorUtility.SetDirty(material);
+                editedPropertyNames.Add(entry.PropertyName);
                 return true;
             }
             if (entry.Kind == ControlKind.ColorChannel)
             {
                 Color color = material.GetColor(entry.PropertyName);
                 SetColorChannel(ref color, entry.Component, Mathf.Clamp(number, 0.0f, 255.0f) / 255.0f);
+                Undo.RecordObject(material, "Unity Access edit " + entry.Label);
                 material.SetColor(entry.PropertyName, color);
+                EditorUtility.SetDirty(material);
+                editedPropertyNames.Add(entry.PropertyName);
                 return true;
             }
             if (entry.Kind == ControlKind.VectorComponent)
             {
                 Vector4 vector = material.GetVector(entry.PropertyName);
                 vector[entry.Component] = number;
+                Undo.RecordObject(material, "Unity Access edit " + entry.Label);
                 material.SetVector(entry.PropertyName, vector);
+                EditorUtility.SetDirty(material);
+                editedPropertyNames.Add(entry.PropertyName);
                 return true;
             }
             return false;
         }
 
-        private void SaveMaterial()
+        private bool SaveMaterial(bool announceSuccess = true)
         {
             if (shader == null || material == null)
             {
                 Speak("Select a valid Shader before saving the material.");
-                return;
+                return false;
             }
             if (string.IsNullOrWhiteSpace(materialName))
             {
                 Speak("Enter a valid material name before saving.");
-                return;
+                return false;
             }
 
-            material.name = materialName.Trim();
-            if (createMode)
+            string requestedName = materialName.Trim();
+            Material expected = new Material(material);
+            expected.name = requestedName;
+            try
             {
-                if (AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(createPath) != null)
+                if (createMode)
                 {
-                    Speak("An asset already exists at " + createPath + ". Choose Create material again and select another path.");
-                    return;
+                    if (AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(createPath) != null)
+                    {
+                        Speak("An asset already exists at " + createPath + ". Choose Create material again and select another path.");
+                        return false;
+                    }
+                    material.name = requestedName;
+                    AssetDatabase.CreateAsset(material, createPath);
+                    if (!AssetDatabase.Contains(material)) throw new InvalidOperationException("Unity did not create " + createPath + ".");
+                    createMode = false;
+                    PersistAndVerifyMaterial(createPath, expected);
+                    editedPropertyNames.Clear();
+                    Selection.activeObject = material;
+                    EditorGUIUtility.PingObject(material);
+                    RebuildControls(ControlKind.Save);
+                    if (announceSuccess)
+                        Speak("Material created and verified at " + createPath + ". The material editor is open. " + CurrentControlDescription());
+                    Repaint();
+                    return true;
                 }
-                AssetDatabase.CreateAsset(material, createPath);
-                if (!AssetDatabase.Contains(material)) throw new InvalidOperationException("Unity did not create " + createPath + ".");
-                createMode = false;
-                EditorUtility.SetDirty(material);
-                AssetDatabase.SaveAssets();
-                AssetDatabase.ImportAsset(createPath, ImportAssetOptions.ForceUpdate);
-                Selection.activeObject = material;
-                EditorGUIUtility.PingObject(material);
-                RebuildControls(ControlKind.Save);
-                Speak("Material created and saved at " + createPath + ". The material editor is open. " + CurrentControlDescription());
-                Repaint();
-                return;
-            }
 
-            string path = AssetDatabase.GetAssetPath(material);
-            if (string.IsNullOrEmpty(path)) throw new InvalidOperationException("The selected material is not a project asset.");
-            string newName = materialName.Trim();
-            string fileName = System.IO.Path.GetFileNameWithoutExtension(path);
-            if (!string.Equals(fileName, newName, StringComparison.Ordinal))
-            {
-                string renameError = AssetDatabase.RenameAsset(path, newName);
-                if (!string.IsNullOrEmpty(renameError)) throw new InvalidOperationException(renameError);
+                string path = AssetDatabase.GetAssetPath(material);
+                if (string.IsNullOrEmpty(path)) throw new InvalidOperationException("The selected material is not a project asset.");
+                string fileName = System.IO.Path.GetFileNameWithoutExtension(path);
+                if (!string.Equals(fileName, requestedName, StringComparison.Ordinal))
+                {
+                    // Save edited shader values before renaming, which can reimport the asset.
+                    EditorUtility.SetDirty(material);
+                    AssetDatabase.SaveAssets();
+                    string renameError = AssetDatabase.RenameAsset(path, requestedName);
+                    if (!string.IsNullOrEmpty(renameError)) throw new InvalidOperationException(renameError);
+                    path = AssetDatabase.GetAssetPath(material);
+                    if (string.IsNullOrEmpty(path)) throw new InvalidOperationException("Unity could not find the renamed material asset.");
+                }
+                material.name = requestedName;
+                PersistAndVerifyMaterial(path, expected);
+                editedPropertyNames.Clear();
+                if (announceSuccess)
+                    Speak("Material and shader properties saved and verified as " + requestedName + ".");
+                return true;
             }
-            material.name = newName;
+            catch (Exception exception)
+            {
+                PluginErrorLog.Write(SourceFile, exception);
+                Speak("Material save failed: " + exception.Message + " See Editor debug.txt.");
+                return false;
+            }
+            finally
+            {
+                DestroyImmediate(expected);
+            }
+        }
+
+        private void PersistAndVerifyMaterial(string path, Material expected)
+        {
             EditorUtility.SetDirty(material);
             AssetDatabase.SaveAssets();
-            Speak("Material saved as " + materialName.Trim() + ".");
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+            Material saved = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (saved == null) throw new InvalidOperationException("Unity could not reload the saved material.");
+
+            string mismatch = FindMaterialMismatch(expected, saved, editedPropertyNames);
+            if (mismatch != null)
+            {
+                // Retry from the complete captured state after a failed asset round trip.
+                Undo.RecordObject(saved, "Unity Access retry material save");
+                saved.shader = expected.shader;
+                saved.CopyPropertiesFromMaterial(expected);
+                saved.name = expected.name;
+                EditorUtility.SetDirty(saved);
+                AssetDatabase.SaveAssets();
+                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+                saved = AssetDatabase.LoadAssetAtPath<Material>(path);
+                if (saved == null) throw new InvalidOperationException("Unity could not reload the material after retrying.");
+                mismatch = FindMaterialMismatch(expected, saved, editedPropertyNames);
+                if (mismatch != null) throw new InvalidOperationException(mismatch + " did not persist after saving.");
+            }
+
+            material = saved;
+            shader = saved.shader;
+        }
+
+        // Check values the user changed; shader defaults and hidden legacy fields can normalize on import.
+        private static string FindMaterialMismatch(Material expected, Material saved, HashSet<string> editedNames)
+        {
+            if (expected.shader != saved.shader) return "Shader";
+            if (!string.Equals(expected.name, saved.name, StringComparison.Ordinal)) return "Material name";
+
+            Shader savedShader = expected.shader;
+            for (int index = 0; index < savedShader.GetPropertyCount(); index++)
+            {
+                string propertyName = savedShader.GetPropertyName(index);
+                if (!editedNames.Contains(propertyName)) continue;
+                if (!saved.HasProperty(propertyName)) return propertyName;
+                switch (savedShader.GetPropertyType(index))
+                {
+                    case ShaderPropertyType.Texture:
+                        if (!SameTexture(expected.GetTexture(propertyName), saved.GetTexture(propertyName)) ||
+                            !SameVector2(expected.GetTextureScale(propertyName), saved.GetTextureScale(propertyName)) ||
+                            !SameVector2(expected.GetTextureOffset(propertyName), saved.GetTextureOffset(propertyName)))
+                            return propertyName;
+                        break;
+                    case ShaderPropertyType.Color:
+                        Color expectedColor = expected.GetColor(propertyName);
+                        Color savedColor = saved.GetColor(propertyName);
+                        if (!Mathf.Approximately(expectedColor.r, savedColor.r) ||
+                            !Mathf.Approximately(expectedColor.g, savedColor.g) ||
+                            !Mathf.Approximately(expectedColor.b, savedColor.b) ||
+                            !Mathf.Approximately(expectedColor.a, savedColor.a))
+                            return propertyName;
+                        break;
+                    case ShaderPropertyType.Vector:
+                        if (!SameVector4(expected.GetVector(propertyName), saved.GetVector(propertyName)))
+                            return propertyName;
+                        break;
+                    case ShaderPropertyType.Float:
+                    case ShaderPropertyType.Range:
+                        if (!Mathf.Approximately(expected.GetFloat(propertyName), saved.GetFloat(propertyName)))
+                            return propertyName;
+                        break;
+                    case ShaderPropertyType.Int:
+                        if (expected.GetInt(propertyName) != saved.GetInt(propertyName))
+                            return propertyName;
+                        break;
+                    default:
+                        return propertyName + " has an unsupported property type";
+                }
+            }
+
+            return null;
+        }
+
+        private static bool SameTexture(Texture expected, Texture saved)
+        {
+            if (expected == saved) return true;
+            if (expected == null || saved == null) return false;
+            string expectedGuid;
+            string savedGuid;
+            long expectedFileId;
+            long savedFileId;
+            return AssetDatabase.TryGetGUIDAndLocalFileIdentifier(expected, out expectedGuid, out expectedFileId) &&
+                AssetDatabase.TryGetGUIDAndLocalFileIdentifier(saved, out savedGuid, out savedFileId) &&
+                string.Equals(expectedGuid, savedGuid, StringComparison.Ordinal) && expectedFileId == savedFileId;
+        }
+
+        private static bool SameVector2(Vector2 expected, Vector2 saved)
+        {
+            return Mathf.Approximately(expected.x, saved.x) && Mathf.Approximately(expected.y, saved.y);
+        }
+
+        private static bool SameVector4(Vector4 expected, Vector4 saved)
+        {
+            return Mathf.Approximately(expected.x, saved.x) && Mathf.Approximately(expected.y, saved.y) &&
+                Mathf.Approximately(expected.z, saved.z) && Mathf.Approximately(expected.w, saved.w);
         }
 
         private string CurrentControlDescription()

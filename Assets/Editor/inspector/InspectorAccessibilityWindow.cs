@@ -923,7 +923,26 @@ namespace UnityAccess
                 typeof(UnityEngine.Object).IsAssignableFrom(propertyType);
             return getter != null && setter != null &&
                 !getter.IsStatic && !setter.IsStatic &&
-                property.GetIndexParameters().Length == 0 && supportedType;
+                property.GetIndexParameters().Length == 0 && supportedType &&
+                !HasSharedCounterpart(property);
+        }
+
+        // Unity's instance shortcuts (such as Renderer.material) can change a component
+        // just by being read. Expose their shared counterparts in the editor instead.
+        private static bool HasSharedCounterpart(PropertyInfo property)
+        {
+            Type reflectedType = property.ReflectedType ?? property.DeclaringType;
+            if (reflectedType == null || property.Name.Length == 0)
+            {
+                return false;
+            }
+
+            string sharedName = "shared" + char.ToUpperInvariant(property.Name[0]) + property.Name.Substring(1);
+            PropertyInfo sharedProperty = reflectedType.GetProperty(
+                sharedName, BindingFlags.Instance | BindingFlags.Public);
+            return sharedProperty != null &&
+                sharedProperty.PropertyType == property.PropertyType &&
+                sharedProperty.GetGetMethod(false) != null;
         }
 
         private static string NormalizeMemberName(string memberName)

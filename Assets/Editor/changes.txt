@@ -341,6 +341,36 @@ Rebuilt Build Profiles to match build_profiles.md: Windows platform-profile acti
 line 1
 line 618
 
+inspector/InspectorAccessibilityWindow.cs
+Skipped reflected instance shortcut properties when a readable shared counterpart of the same type exists, preventing material getters from changing MeshRenderer and SpriteRenderer assignments while preserving shared material editing.
+line 924
+line 946
+
+utils/object_selector.cs
+Added an asset-only object selector entry point so material and texture editing cannot choose transient scene objects.
+line 61
+line 69
+
+material_window/material_window.cs
+Restricted Edit material to saved .mat assets, marked shader, texture, integer, float, color, and vector edits dirty with Undo support, and made the Base Map announcement direct users to Save material.
+line 157
+line 546
+
+material_window/material_window.cs
+Verified selected texture assignments immediately, saved pending material properties before rename, reimported saved assets to compare every shader property type and texture transform, retried a mismatched save once, and reported any property that still failed to persist instead of announcing success.
+line 362
+line 689
+
+material_window/material_window.cs
+Automatically saved and verified accepted edits to existing material assets, including name, shader, texture, numeric, color, and vector changes, while retaining explicit creation for new assets.
+line 321
+line 588
+
+material_window/material_window.cs
+Excluded hidden shader properties such as URP Lit's obsolete _MainTex from accessible controls, tracked explicitly edited shader properties, and verified only those edits after asset reimport so hidden defaults cannot cause false save errors.
+line 19
+line 707
+
 tests.txt
 Recorded Unity 6.3 compilation validation and the required NVDA keyboard validation for the rebuilt Project Settings and Build Profiles windows.
 line 2
