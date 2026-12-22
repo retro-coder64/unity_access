@@ -318,3 +318,22 @@ fieldset p { margin-bottom: .75rem; }
   color: var(--on-accent); background: var(--accent);
   font-size: 1.4rem; letter-spacing: -.08em; font-weight: 850;
 }
+/* Consistent responsive logo sizing */
+img.brand-mark,
+img.brand-logo {
+    display: block;
+    width: 3.8rem;
+    height: auto;
+    max-width: 35%;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+/* Smaller logo on mobile devices */
+@media (max-width: 40em) {
+    img.brand-mark,
+    img.brand-logo {
+        width: 2.75rem;
+        height: auto;
+    }
+}
