@@ -1,0 +1,68 @@
+{
+    "schemaVersion": 2,
+    "id": "adding-objects",
+    "title": "Adding objects",
+    "description": "Find out how to add objects using Unity Access.",
+    "steps": [
+        {
+            "id": "introduction",
+            "title": "Introduction",
+            "content": [
+                "When using Unity with Unity Access, there are two main ways to add objects:",
+                "",
+                "- Using the GameObject menu.",
+                "- Using the Add Object button in the Hierarchy.",
+                "",
+                "In this tutorial, you will learn both methods and what each is used for."
+            ]
+        },
+        {
+            "id": "gameobject-menu",
+            "title": "Using the GameObject menu",
+            "content": [
+                "You can create GameObjects using the built-in GameObject menu that Unity provides.",
+                "",
+                "This is particularly useful for creating primitives such as cubes, as well as objects such as cameras."
+            ]
+        },
+        {
+            "id": "createobjectusingmenu",
+            "title": "Creating objects using the menu",
+            "content": [
+                "To create objects using the GameObject menu:",
+                "",
+                "1. Press `Alt+G`. This should open the GameObject menu. If that does not work, press `Alt+F`, followed by `Escape`, and navigate using the arrow keys until the screen reader reports GameObject.",
+                "2. Navigate through the menu to find the submenu containing the object you want. For this tutorial, we will use the 3D Object submenu.",
+                "3. Select the object from the menu by pressing `Enter`.",
+                "4. Sometimes the screen reader will not speak once you have selected the object. To resolve this, press `Escape` a few times and then press `H` to open the Hierarchy.",
+                "5. To find your object, press `H` to open the Hierarchy and navigate using the arrow keys."
+            ]
+        },
+        {
+            "id": "usingthehierarchy",
+            "title": "Adding objects using the Hierarchy",
+            "content": [
+                "Unity Access provides an Add Object button located at the top of the Hierarchy.",
+                "",
+                "This allows you to add objects such as models, sprites and prefabs that you have created.",
+                "",
+                "To do this:",
+                "",
+                "1. Press `H` to open the Hierarchy.",
+                "2. Navigate to the Add Object button and activate it.",
+                "3. Use the up and down arrow keys to find the object you want.",
+                "4. Select it by pressing `Enter`.",
+                "5. Navigate to the newly added object in the Hierarchy."
+            ]
+        },
+        {
+            "id": "congrats",
+            "title": "Congratulations",
+            "content": [
+                "**Congratulations! You have added your first object.**",
+                "",
+                "You now know two different methods for adding objects using Unity Access."
+            ]
+        }
+    ]
+}
