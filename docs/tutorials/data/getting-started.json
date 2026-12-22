@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 2,
+  "id": "getting-started",
+  "title": "Getting started with Unity Access",
+  "description": "Find the project resources and prepare to install Unity Access.",
+  "steps": [
+    {
+      "id": "introduction",
+      "title": "Introduction",
+      "content": [
+        "Unity Access connects the Unity Editor with the NVDA screen reader.",
+        "",
+        "**Note:** Use the official wiki for the installation requirements of your chosen release."
+      ]
+    },
+    {
+      "id": "download",
+      "title": "Download the plugin",
+      "content": [
+        "1. Open the official GitHub Releases page.",
+        "2. Choose a release appropriate for your project.",
+        "",
+        "[Unity Access releases](https://github.com/retro-coder64/unity_access/releases)"
+      ]
+    },
+    {
+      "id": "installation-guide",
+      "title": "Read the installation guide",
+      "content": "Follow the installation instructions in the project's wiki.\n\n[Unity Access wiki](https://github.com/retro-coder64/unity_access/wiki)"
+    }
+  ]
+}

@@ -6,7 +6,15 @@
 
 # Keep the README
 !/README.md
-/docs
+
+# Keep the website and everything beneath it
+!/docs/
+!/docs/**
+
+# Exclude temporary Python files and environments
+/docs/**/__pycache__/
+/docs/**/*.pyc
+/docs/**/.venv/
 
 # Allow Git to enter the Assets folder
 !/Assets/

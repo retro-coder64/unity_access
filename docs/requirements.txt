@@ -1,0 +1,2 @@
+# Authoring only. GitHub Pages serves the generated files without Python.
+markdown-it-py>=3.0,<5

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Personalise the Unity Access website appearance and text size.">
+  <title>Accessibility settings | Unity Access</title>
+  <script src="assets/preferences.js"></script>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html" aria-label="Unity Access home">
+        <img class="brand-mark" src ="assets/logo.png" alt="">UA</span>
+        <span class="brand-text">Unity Access</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="index.html">Home</a></li>
+          <li><a class="nav-link" href="https://github.com/retro-coder64/unity_access/releases">Download</a></li>
+          <li><a class="nav-link" href="https://github.com/retro-coder64/unity_access/wiki">Documentation</a></li>
+          <li><a class="nav-link" href="tutorials/index.html">Tutorials</a></li>
+          <li><a class="nav-link" href="https://dev.to/retro-coder64/series/43285">Devlogs</a></li>
+          <li><a class="nav-link" href="https://github.com/retro-coder64/unity_access">Source code</a></li>
+          <li><a class="nav-link" href="https://github.com/retro-coder64/unity_access/issues">Report an issue</a></li>
+          <li><a class="nav-link" href="about.html">About</a></li>
+          <li><a class="nav-link settings-link" href="accessibility.html" aria-current="page">Accessibility settings</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main" tabindex="-1" class="wrap">
+    <div class="content text-page">
+      <h1>Accessibility settings</h1>
+      <form id="preferences" hidden aria-label="Display preferences">
+        <fieldset aria-describedby="theme-help">
+          <legend>Colour theme</legend>
+          <p id="theme-help" class="form-help">Follow your device’s colour preference or choose a light or dark appearance.</p>
+          <div class="options">
+            <label class="choice"><input type="radio" name="theme" value="system" checked> Use device setting</label>
+            <label class="choice"><input type="radio" name="theme" value="light"> Light</label>
+            <label class="choice"><input type="radio" name="theme" value="dark"> Dark</label>
+          </div>
+        </fieldset>
+        <fieldset aria-describedby="contrast-help">
+          <legend>Contrast</legend>
+          <p id="contrast-help" class="form-help">Follow your device’s contrast preference or choose a website contrast setting. If your browser enforces system colours, those colours take priority.</p>
+          <div class="options">
+            <label class="choice"><input type="radio" name="contrast" value="system" checked> Use device setting</label>
+            <label class="choice"><input type="radio" name="contrast" value="standard"> Standard</label>
+            <label class="choice"><input type="radio" name="contrast" value="high"> High contrast</label>
+          </div>
+        </fieldset>
+        <fieldset aria-describedby="size-help">
+          <legend>Text size</legend>
+          <p id="size-help" class="form-help">The browser’s preferred font size is the starting point. Choose extra enlargement up to 200%, or use your browser’s own zoom controls at any time.</p>
+          <div class="options">
+            <label class="choice"><input type="radio" name="textSize" value="100" checked> Browser default (100%)</label>
+            <label class="choice"><input type="radio" name="textSize" value="125"> 125%</label>
+            <label class="choice"><input type="radio" name="textSize" value="150"> 150%</label>
+            <label class="choice"><input type="radio" name="textSize" value="175"> 175%</label>
+            <label class="choice"><input type="radio" name="textSize" value="200"> 200%</label>
+          </div>
+          <p class="preview-text"><strong>Text preview:</strong> Unity Access helps make the Unity Editor accessible.</p>
+        </fieldset>
+        <div class="form-actions">
+          <button type="button" id="reset-settings" class="secondary">Restore device and browser defaults</button>
+          <p id="settings-status" role="status" aria-live="polite" aria-atomic="true"></p>
+        </div>
+      </form>
+      <p class="form-help">Having difficulty using this website? <a href="https://github.com/retro-coder64/unity_access/issues">Report an accessibility issue on GitHub.</a></p>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>Unity Access · Created by Daniel Longmore</p>
+      <p>Independent, open-source project · <a href="https://github.com/retro-coder64/unity_access/blob/main/LICENSE">GPL-3.0 licence</a></p>
+    </div>
+  </footer>
+</body>
+</html>

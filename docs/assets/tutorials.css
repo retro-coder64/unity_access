@@ -1,0 +1,90 @@
+/* A reusable tutorial stylesheet built on the main site's preferences. */
+.step-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  list-style: none;
+  gap: .5rem;
+  padding: 0;
+}
+
+.step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding: .4rem .75rem;
+  border: 2px solid var(--control-line);
+  border-radius: .4rem;
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.step-number[aria-current="step"] {
+  background: var(--soft);
+  color: var(--link);
+  border-color: var(--accent);
+  font-weight: 750;
+  text-decoration: underline;
+}
+
+.step-number:focus-visible,
+.tutorial-step h2:focus {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+
+.tutorial-step {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tutorial-step[hidden] { display: none !important; }
+.tutorial-step h2 { scroll-margin-top: 1rem; }
+
+.step-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+.step-controls a {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+
+.tutorial-catalogue {
+  list-style: none;
+  padding: 0;
+}
+.tutorial-step pre {
+  padding: 1rem;
+  border: 1px solid var(--control-line);
+  border-radius: .4rem;
+  background: var(--surface);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.tutorial-step code { font-size: 1rem; }
+.tutorial-step blockquote {
+  margin-inline: 0;
+  border-inline-start: .25rem solid var(--accent);
+  padding-inline-start: 1rem;
+}
+.tutorial-step img {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+@media (forced-colors: active) {
+  .step-number { border-color: LinkText; }
+  .step-number[aria-current="step"] {
+    border-color: Highlight;
+    text-decoration: underline;
+  }
+  .step-number:focus-visible,
+  .tutorial-step h2:focus { outline-color: Highlight; }
+}
