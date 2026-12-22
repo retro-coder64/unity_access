@@ -6,6 +6,7 @@
 
 # Keep the README
 !/README.md
+/docs
 
 # Allow Git to enter the Assets folder
 !/Assets/
