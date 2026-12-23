@@ -73,6 +73,7 @@ namespace UnityAccess.Console
         {
             try
             {
+                AccessibleEditorStyles.DrawWindowBackground(position);
                 HandleKeyboardInput(Event.current);
                 DrawConsole();
             }
@@ -84,8 +85,8 @@ namespace UnityAccess.Console
 
         private void DrawConsole()
         {
-            EditorGUILayout.LabelField("Accessible console", EditorStyles.boldLabel);
-            EditorGUILayout.LabelField("Up and Down navigate. Enter clears on Clear Console. Ctrl+C copies a message. Escape closes.");
+            AccessibleEditorStyles.LabelField("Accessible console", EditorStyles.boldLabel);
+            AccessibleEditorStyles.LabelField("Up and Down navigate. Enter clears on Clear Console. Ctrl+C copies a message. Escape closes.");
 
             // Clear is a normal cursor row, matching the working inspector action-row pattern.
             if (AccessibleControls.Button("Clear Console, button. Press Enter.", selectedIndex == ClearControlIndex))
@@ -105,9 +106,10 @@ namespace UnityAccess.Console
         private void DrawMessageRow(int index, ConsoleLogEntry entry)
         {
             GUIStyle messageStyle = new GUIStyle(EditorStyles.wordWrappedLabel);
+            messageStyle.fontSize = AccessibilityPreferences.FontSize;
             messageStyle.normal.textColor = GetLogColor(entry.Type);
             AccessibleList.DrawLabelRow(entry.DisplayText, index == selectedIndex, messageStyle,
-                EditorGUIUtility.singleLineHeight * 2.0f);
+                Mathf.Max(EditorGUIUtility.singleLineHeight * 2.0f, AccessibilityPreferences.FontSize * 2.0f + 12.0f));
         }
 
         private void HandleKeyboardInput(Event currentEvent)

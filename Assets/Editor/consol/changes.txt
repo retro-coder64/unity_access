@@ -58,3 +58,8 @@ tests.txt
 Recorded the rebuilt console speech test.
 5
 5
+
+AccessibleConsoleWindow.cs
+Applied shared background and scalable label styles, and sized log message rows for the selected font.
+76
+112

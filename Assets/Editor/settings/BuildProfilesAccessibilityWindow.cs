@@ -59,6 +59,7 @@ namespace UnityAccess
         {
             try
             {
+                AccessibleEditorStyles.DrawWindowBackground(position);
                 HandleKeyboard(Event.current);
                 DrawWindow();
             }
@@ -71,11 +72,11 @@ namespace UnityAccess
 
         private void DrawWindow()
         {
-            EditorGUILayout.LabelField(WindowTitle, EditorStyles.boldLabel);
-            EditorGUILayout.LabelField(GetInstructions());
+            AccessibleEditorStyles.LabelField(WindowTitle, EditorStyles.boldLabel);
+            AccessibleEditorStyles.LabelField(GetInstructions());
             scrollPosition = EditorGUILayout.BeginScrollView(scrollPosition);
-            EditorGUILayout.LabelField(GetViewName(), EditorStyles.boldLabel);
-            if (rows.Count == 0) EditorGUILayout.LabelField("No items are available.");
+            AccessibleEditorStyles.LabelField(GetViewName(), EditorStyles.boldLabel);
+            if (rows.Count == 0) AccessibleEditorStyles.LabelField("No items are available.");
             for (int index = 0; index < rows.Count; index++)
             {
                 BuildRow row = rows[index];
