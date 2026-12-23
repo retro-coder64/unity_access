@@ -110,7 +110,6 @@ namespace UnityAccess
         {
             try
             {
-                AccessibleEditorStyles.DrawWindowBackground(position);
                 DrawSearch();
                 DrawPathHeader();
                 DrawColumns();
@@ -127,7 +126,7 @@ namespace UnityAccess
 
         private void DrawSearch()
         {
-            Rect searchRow = EditorGUILayout.GetControlRect(false, AccessibleEditorStyles.RowHeight);
+            Rect searchRow = EditorGUILayout.GetControlRect(false, EditorGUIUtility.singleLineHeight);
             AccessibleEditorStyles.DrawSelection(searchRow, isSearchSelected);
             string updated = AccessibleControls.TextBox(searchRow, SearchControl, "Search", searchText, focusSearch);
             focusSearch = false;
@@ -144,8 +143,8 @@ namespace UnityAccess
             string heading = string.IsNullOrWhiteSpace(searchText)
                 ? currentFolder
                 : "Search results for " + searchText.Trim();
-            AccessibleEditorStyles.LabelField(heading, EditorStyles.boldLabel);
-            AccessibleEditorStyles.LabelField("Up/Down: select   Left/Right: change column   Enter: open/options   F2: rename   Backspace: delete   Ctrl+F: search");
+            EditorGUILayout.LabelField(heading, EditorStyles.boldLabel);
+            EditorGUILayout.LabelField("Up/Down: select   Left/Right: change column   Enter: open/options   F2: rename   Backspace: delete   Ctrl+F: search");
             EditorGUILayout.Space(4.0f);
         }
 
@@ -160,11 +159,11 @@ namespace UnityAccess
         private void DrawEntryColumn(string heading, List<AssetEntry> entries, Pane pane, ref int selectedIndex, ref Vector2 scroll)
         {
             EditorGUILayout.BeginVertical(GUILayout.Width(position.width * 0.5f - 8.0f));
-            AccessibleEditorStyles.LabelField(heading, activePane == pane ? EditorStyles.boldLabel : EditorStyles.label);
+            EditorGUILayout.LabelField(heading, activePane == pane ? EditorStyles.boldLabel : EditorStyles.label);
             scroll = EditorGUILayout.BeginScrollView(scroll);
             if (entries.Count == 0)
             {
-                AccessibleEditorStyles.LabelField("No matching " + heading.ToLowerInvariant() + ".");
+                EditorGUILayout.LabelField("No matching " + heading.ToLowerInvariant() + ".");
             }
 
             for (int index = 0; index < entries.Count; index++)
@@ -172,18 +171,16 @@ namespace UnityAccess
                 AssetEntry entry = entries[index];
                 string location = string.IsNullOrWhiteSpace(searchText) ? string.Empty : " — " + GetParentPath(entry.Path);
                 GUIContent content = new GUIContent(entry.Name + (entry.IsFolder ? string.Empty : " — " + entry.TypeName) + location, AssetDatabase.GetCachedIcon(entry.Path));
-                Rect row = EditorGUILayout.GetControlRect(false, Mathf.Max(RowHeight, AccessibleEditorStyles.RowHeight));
+                Rect row = EditorGUILayout.GetControlRect(false, RowHeight);
                 bool isSelected = activePane == pane && index == selectedIndex;
-                AccessibleEditorStyles.DrawBackground(row);
                 AccessibleEditorStyles.DrawSelection(row, isSelected);
-                if (GUI.Button(row, content, AccessibleEditorStyles.ButtonStyle))
+                if (GUI.Button(row, content, EditorStyles.label))
                 {
                     activePane = pane;
                     selectedIndex = index;
                     AnnounceSelection();
                     Repaint();
                 }
-                AccessibleEditorStyles.DrawFocus(row, isSelected);
             }
 
             EditorGUILayout.EndScrollView();
@@ -198,7 +195,7 @@ namespace UnityAccess
             }
 
             EditorGUILayout.Space(4.0f);
-            Rect row = EditorGUILayout.GetControlRect(false, AccessibleEditorStyles.RowHeight);
+            Rect row = EditorGUILayout.GetControlRect(false, EditorGUIUtility.singleLineHeight);
             renameEdit.Value = AccessibleControls.TextBox(row, RenameControl, "New name", renameEdit.Value, focusRename);
             focusRename = false;
         }
@@ -216,7 +213,7 @@ namespace UnityAccess
             string heading = menuPage == MenuPage.ConfigureRig
                 ? "Configure Rig for " + menuTarget.Name
                 : "Options for " + menuTarget.Name;
-            AccessibleEditorStyles.LabelField(heading, EditorStyles.boldLabel);
+            EditorGUILayout.LabelField(heading, EditorStyles.boldLabel);
             for (int index = 0; index < options.Length; index++)
             {
                 if (AccessibleControls.Button(options[index], index == menuIndex))

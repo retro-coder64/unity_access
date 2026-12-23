@@ -81,7 +81,6 @@ namespace UnityAccess
         {
             try
             {
-                AccessibleEditorStyles.DrawWindowBackground(position);
                 HandleKeyboardInput(Event.current);
                 DrawInspector();
             }
@@ -95,12 +94,12 @@ namespace UnityAccess
         {
             if (inspectedObject == null)
             {
-                AccessibleEditorStyles.LabelField("No scene object selected.");
+                EditorGUILayout.LabelField("No scene object selected.");
                 return;
             }
 
-            AccessibleEditorStyles.LabelField(inspectedComponent == null ? inspectedObject.name : inspectedComponent.GetType().Name, EditorStyles.boldLabel);
-            AccessibleEditorStyles.LabelField(isChoosingLayer
+            EditorGUILayout.LabelField(inspectedComponent == null ? inspectedObject.name : inspectedComponent.GetType().Name, EditorStyles.boldLabel);
+            EditorGUILayout.LabelField(isChoosingLayer
                 ? "Choose a layer with Up and Down. Enter assigns it. Escape cancels."
                 : isAddingComponent
                 ? "Choose a component with Up and Down. Enter adds it. Escape cancels."
@@ -130,7 +129,7 @@ namespace UnityAccess
             }
 
             // Object properties are intentionally presented before component navigation.
-            AccessibleEditorStyles.LabelField("Object properties", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField("Object properties", EditorStyles.boldLabel);
             bool componentHeadingDrawn = false;
             for (int index = 0; index < items.Count; index++)
             {
@@ -139,11 +138,11 @@ namespace UnityAccess
                     (item.Kind == InspectorItemKind.Component || item.Kind == InspectorItemKind.AddComponent))
                 {
                     EditorGUILayout.Space();
-                    AccessibleEditorStyles.LabelField("Components", EditorStyles.boldLabel);
+                    EditorGUILayout.LabelField("Components", EditorStyles.boldLabel);
                     componentHeadingDrawn = true;
                 }
 
-                Rect row = EditorGUILayout.GetControlRect(false, AccessibleEditorStyles.RowHeight);
+                Rect row = EditorGUILayout.GetControlRect(false, EditorGUIUtility.singleLineHeight);
                 if (index == selectedIndex)
                 {
                     AccessibleEditorStyles.DrawSelection(row, true);
@@ -166,7 +165,7 @@ namespace UnityAccess
                     }
                     else if (!isButton)
                     {
-                        AccessibleEditorStyles.LabelField(row, displayText);
+                        EditorGUI.LabelField(row, displayText);
                     }
                 }
             }
@@ -193,7 +192,7 @@ namespace UnityAccess
 
             if (componentProperties.Count == 0)
             {
-                AccessibleEditorStyles.LabelField(string.IsNullOrWhiteSpace(componentSearchText)
+                EditorGUILayout.LabelField(string.IsNullOrWhiteSpace(componentSearchText)
                     ? "No editable properties."
                     : "No matching properties.");
                 return;
@@ -201,7 +200,7 @@ namespace UnityAccess
 
             for (int index = 0; index < componentProperties.Count; index++)
             {
-                Rect row = EditorGUILayout.GetControlRect(false, AccessibleEditorStyles.RowHeight);
+                Rect row = EditorGUILayout.GetControlRect(false, EditorGUIUtility.singleLineHeight);
                 if (index == selectedPropertyIndex)
                 {
                     AccessibleEditorStyles.DrawSelection(row, true);
@@ -229,7 +228,7 @@ namespace UnityAccess
                     }
                     else if (!isInteractiveControl)
                     {
-                        AccessibleEditorStyles.LabelField(row, displayText);
+                        EditorGUI.LabelField(row, displayText);
                     }
                 }
             }
@@ -259,13 +258,13 @@ namespace UnityAccess
         {
             for (int index = 0; index < componentTypes.Count; index++)
             {
-                Rect row = EditorGUILayout.GetControlRect(false, AccessibleEditorStyles.RowHeight);
+                Rect row = EditorGUILayout.GetControlRect(false, EditorGUIUtility.singleLineHeight);
                 if (index == selectedComponentTypeIndex)
                 {
                     AccessibleEditorStyles.DrawSelection(row, true);
                 }
 
-                AccessibleEditorStyles.LabelField(row, GetComponentDisplayName(componentTypes[index]));
+                EditorGUI.LabelField(row, GetComponentDisplayName(componentTypes[index]));
             }
         }
 

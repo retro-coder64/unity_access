@@ -48,7 +48,6 @@ namespace UnityAccess
         {
             try
             {
-                AccessibleEditorStyles.DrawWindowBackground(position);
                 HandleKeyboard(Event.current);
                 DrawWindow();
             }
@@ -61,12 +60,12 @@ namespace UnityAccess
 
         private void DrawWindow()
         {
-            AccessibleEditorStyles.LabelField(WindowTitle, EditorStyles.boldLabel);
-            AccessibleEditorStyles.LabelField(GetInstructions());
+            EditorGUILayout.LabelField(WindowTitle, EditorStyles.boldLabel);
+            EditorGUILayout.LabelField(GetInstructions());
             scrollPosition = EditorGUILayout.BeginScrollView(scrollPosition);
             if (view == WindowView.Categories)
             {
-                AccessibleEditorStyles.LabelField("Categories", EditorStyles.boldLabel);
+                EditorGUILayout.LabelField("Categories", EditorStyles.boldLabel);
                 for (int index = 0; index < CategoryNames.Length; index++)
                 {
                     if (AccessibleControls.Button(CategoryNames[index], index == selectedIndex))
@@ -78,7 +77,7 @@ namespace UnityAccess
             }
             else
             {
-                AccessibleEditorStyles.LabelField(GetViewName(), EditorStyles.boldLabel);
+                EditorGUILayout.LabelField(GetViewName(), EditorStyles.boldLabel);
                 DrawRows();
             }
 
@@ -89,13 +88,13 @@ namespace UnityAccess
         {
             if (rows.Count == 0)
             {
-                AccessibleEditorStyles.LabelField("No items are available.");
+                EditorGUILayout.LabelField("No items are available.");
             }
 
             for (int index = 0; index < rows.Count; index++)
             {
                 SettingRow row = rows[index];
-                Rect rect = EditorGUILayout.GetControlRect(false, Mathf.Max(RowHeight, AccessibleEditorStyles.RowHeight));
+                Rect rect = EditorGUILayout.GetControlRect(false, RowHeight);
                 if (textEdit.IsEditing && index == selectedIndex)
                 {
                     textEdit.Value = AccessibleControls.TextBox(rect, TextControlName, row.Label, textEdit.Value, true);

@@ -59,10 +59,9 @@ namespace UnityAccess
         {
             try
             {
-                AccessibleEditorStyles.DrawWindowBackground(position);
                 HandleKeyboard(Event.current);
-                AccessibleEditorStyles.LabelField("Create Scene", EditorStyles.boldLabel);
-                AccessibleEditorStyles.LabelField("Up or Down moves, Enter creates, Escape cancels.");
+                EditorGUILayout.LabelField("Create Scene", EditorStyles.boldLabel);
+                EditorGUILayout.LabelField("Up or Down moves, Enter creates, Escape cancels.");
 
                 scrollPosition = EditorGUILayout.BeginScrollView(scrollPosition);
                 for (int index = 0; index < entries.Count; index++)

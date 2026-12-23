@@ -25,18 +25,16 @@ namespace UnityAccess
         {
             if (selectedIndex >= 0)
             {
-                scrollPosition.y = Mathf.Max(0.0f, (selectedIndex - 2) * Mathf.Max(rowHeight, AccessibleEditorStyles.RowHeight));
+                scrollPosition.y = Mathf.Max(0.0f, (selectedIndex - 2) * rowHeight);
             }
         }
 
         public static Rect DrawLabelRow(string text, bool isSelected, GUIStyle style = null, float height = 0.0f)
         {
-            float rowHeight = Mathf.Max(height, AccessibleEditorStyles.RowHeight);
+            float rowHeight = height > 0.0f ? height : EditorGUIUtility.singleLineHeight;
             Rect row = EditorGUILayout.GetControlRect(false, rowHeight);
-            AccessibleEditorStyles.DrawBackground(row);
             AccessibleEditorStyles.DrawSelection(row, isSelected);
-            EditorGUI.LabelField(row, text, style ?? AccessibleEditorStyles.LabelStyle);
-            AccessibleEditorStyles.DrawFocus(row, isSelected);
+            EditorGUI.LabelField(row, text, style ?? EditorStyles.label);
             return row;
         }
     }

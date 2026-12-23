@@ -131,17 +131,16 @@ namespace UnityAccess
         {
             try
             {
-                AccessibleEditorStyles.DrawWindowBackground(position);
                 HandleKeyboard(Event.current);
 
-                AccessibleEditorStyles.LabelField("Select " + requiredType.Name, EditorStyles.boldLabel);
+                EditorGUILayout.LabelField("Select " + requiredType.Name, EditorStyles.boldLabel);
                 DrawSearchField();
                 ApplySearchFilterIfNeeded();
-                AccessibleEditorStyles.LabelField("Up or Down moves, Enter selects, Escape cancels.");
+                EditorGUILayout.LabelField("Up or Down moves, Enter selects, Escape cancels.");
                 scrollPosition = EditorGUILayout.BeginScrollView(scrollPosition);
                 if (entries.Count == 0)
                 {
-                    AccessibleEditorStyles.LabelField("No results.");
+                    EditorGUILayout.LabelField("No results.");
                 }
                 else
                 {
@@ -255,8 +254,9 @@ namespace UnityAccess
 
         private void DrawEntry(int index)
         {
-            Rect row = EditorGUILayout.GetControlRect(false, Mathf.Max(RowHeight, AccessibleEditorStyles.RowHeight));
-            if (AccessibleControls.Button(row, entries[index].DisplayName, index == selectedIndex))
+            GUIStyle style = index == selectedIndex ? EditorStyles.selectionRect : EditorStyles.label;
+            Rect row = EditorGUILayout.GetControlRect(false, RowHeight);
+            if (GUI.Button(row, entries[index].DisplayName, style))
             {
                 selectedIndex = index;
                 CommitSelection();

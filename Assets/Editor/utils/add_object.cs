@@ -50,15 +50,14 @@ namespace UnityAccess
         {
             try
             {
-                AccessibleEditorStyles.DrawWindowBackground(position);
                 HandleKeyboard(Event.current);
-                AccessibleEditorStyles.LabelField("Add Object", EditorStyles.boldLabel);
-                AccessibleEditorStyles.LabelField("Up or Down moves, Enter adds, Escape cancels.");
+                EditorGUILayout.LabelField("Add Object", EditorStyles.boldLabel);
+                EditorGUILayout.LabelField("Up or Down moves, Enter adds, Escape cancels.");
 
                 scrollPosition = EditorGUILayout.BeginScrollView(scrollPosition);
                 if (entries.Count == 0)
                 {
-                    AccessibleEditorStyles.LabelField("No models or prefabs are available.");
+                    EditorGUILayout.LabelField("No models or prefabs are available.");
                 }
                 else
                 {
