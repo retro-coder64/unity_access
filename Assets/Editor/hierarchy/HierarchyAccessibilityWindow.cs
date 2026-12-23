@@ -70,14 +70,15 @@ namespace UnityAccess
         {
             try
             {
+                AccessibleEditorStyles.DrawWindowBackground(position);
                 HandleKeyboardInput(Event.current);
                 if (showingOptions)
                 {
                     DrawOptionsMenu();
                     return;
                 }
-                EditorGUILayout.LabelField("Scene objects", EditorStyles.boldLabel);
-                EditorGUILayout.LabelField("Use Up and Down to navigate. Enter selects; Backspace removes; A adds an object.");
+                AccessibleEditorStyles.LabelField("Scene objects", EditorStyles.boldLabel);
+                AccessibleEditorStyles.LabelField("Use Up and Down to navigate. Enter selects; Backspace removes; A adds an object.");
 
                 // Keep object creation available to mouse users while the A shortcut provides
                 // a dependable, NVDA-friendly way to activate the same control.
@@ -178,8 +179,8 @@ namespace UnityAccess
 
         private void DrawOptionsMenu()
         {
-            EditorGUILayout.LabelField("Options for " + optionsObject.name, EditorStyles.boldLabel);
-            EditorGUILayout.LabelField("Up and Down navigate. Enter activates. Escape returns.");
+            AccessibleEditorStyles.LabelField("Options for " + optionsObject.name, EditorStyles.boldLabel);
+            AccessibleEditorStyles.LabelField("Up and Down navigate. Enter activates. Escape returns.");
             for (int index = 0; index < Options.Length; index++)
             {
                 if (AccessibleControls.Button(Options[index], index == selectedOptionIndex))

@@ -75,6 +75,7 @@ namespace UnityAccess
         {
             try
             {
+                AccessibleEditorStyles.DrawWindowBackground(position);
                 // Read the state machine on every draw so changes from the Animator window appear immediately.
                 if (view == View.Controller) RefreshAnimationStates();
                 HandleKeyboard(Event.current);
@@ -92,21 +93,21 @@ namespace UnityAccess
 
         private void DrawStart()
         {
-            EditorGUILayout.LabelField("Animator", EditorStyles.boldLabel);
-            EditorGUILayout.LabelField("Up or Down moves; Enter selects; Escape closes.");
+            AccessibleEditorStyles.LabelField("Animator", EditorStyles.boldLabel);
+            AccessibleEditorStyles.LabelField("Up or Down moves; Enter selects; Escape closes.");
             if (AccessibleControls.Button("Create animator controller", selectedIndex == 0)) CreateController();
             if (AccessibleControls.Button("Open animator controller", selectedIndex == 1)) OpenController();
         }
 
         private void DrawController()
         {
-            EditorGUILayout.LabelField(controller == null ? "Animator controller unavailable" : controller.name, EditorStyles.boldLabel);
-            EditorGUILayout.LabelField("Up or Down moves; Enter selects; Backspace removes the highlighted layer or animation; Escape closes.");
+            AccessibleEditorStyles.LabelField(controller == null ? "Animator controller unavailable" : controller.name, EditorStyles.boldLabel);
+            AccessibleEditorStyles.LabelField("Up or Down moves; Enter selects; Backspace removes the highlighted layer or animation; Escape closes.");
             scrollPosition = EditorGUILayout.BeginScrollView(scrollPosition);
             AnimatorControllerLayer[] layers = controller == null ? null : controller.layers;
             int layerCount = layers == null ? 0 : layers.Length;
             // Layer rows come first, followed by three actions and the selected layer's clips.
-            EditorGUILayout.LabelField("Layers", EditorStyles.boldLabel);
+            AccessibleEditorStyles.LabelField("Layers", EditorStyles.boldLabel);
             for (int index = 0; index < layerCount; index++)
             {
                 string label = "Layer: " + layers[index].name + (index == selectedLayerIndex ? ", active" : string.Empty);
@@ -115,8 +116,8 @@ namespace UnityAccess
             if (AccessibleControls.Button("Add animation", selectedIndex == layerCount)) BeginAddAnimation();
             if (AccessibleControls.Button("Add layer", selectedIndex == layerCount + 1)) BeginAddLayer();
             if (AccessibleControls.Button("Save changes", selectedIndex == layerCount + 2)) SaveController();
-            EditorGUILayout.LabelField("Animations in " + (layerCount > 0 ? layers[selectedLayerIndex].name : "selected layer"), EditorStyles.boldLabel);
-            if (animationStates.Count == 0) EditorGUILayout.LabelField("No animations in this layer.");
+            AccessibleEditorStyles.LabelField("Animations in " + (layerCount > 0 ? layers[selectedLayerIndex].name : "selected layer"), EditorStyles.boldLabel);
+            if (animationStates.Count == 0) AccessibleEditorStyles.LabelField("No animations in this layer.");
             for (int index = 0; index < animationStates.Count; index++)
             {
                 AnimatorState state = animationStates[index].state;
@@ -133,9 +134,9 @@ namespace UnityAccess
 
         private void DrawAddLayer()
         {
-            EditorGUILayout.LabelField("Add layer", EditorStyles.boldLabel);
-            EditorGUILayout.LabelField("Type a layer name. Enter creates the layer; Escape returns.");
-            Rect nameRow = EditorGUILayout.GetControlRect();
+            AccessibleEditorStyles.LabelField("Add layer", EditorStyles.boldLabel);
+            AccessibleEditorStyles.LabelField("Type a layer name. Enter creates the layer; Escape returns.");
+            Rect nameRow = EditorGUILayout.GetControlRect(false, AccessibleEditorStyles.RowHeight);
             AccessibleEditorStyles.DrawSelection(nameRow, selectedIndex == 0);
             layerName.Value = AccessibleControls.TextBox(nameRow, LayerNameControlName, "Layer name", layerName.Value, focusLayerName);
             focusLayerName = false;
@@ -145,8 +146,8 @@ namespace UnityAccess
 
         private void DrawClipPicker()
         {
-            EditorGUILayout.LabelField("Add animation", EditorStyles.boldLabel);
-            EditorGUILayout.LabelField("Search animation clips in .anim files and imported models. Up or Down moves; Enter selects; Escape returns.");
+            AccessibleEditorStyles.LabelField("Add animation", EditorStyles.boldLabel);
+            AccessibleEditorStyles.LabelField("Search animation clips in .anim files and imported models. Up or Down moves; Enter selects; Escape returns.");
             string updatedSearch = AccessibleControls.ToolbarSearch(
                 SearchControlName, "Search animation clips", searchText, focusSearch);
             focusSearch = false;
@@ -159,7 +160,7 @@ namespace UnityAccess
             }
 
             scrollPosition = EditorGUILayout.BeginScrollView(scrollPosition);
-            if (clips.Count == 0) EditorGUILayout.LabelField("No animation clips found.");
+            if (clips.Count == 0) AccessibleEditorStyles.LabelField("No animation clips found.");
             for (int index = 0; index < clips.Count; index++)
             {
                 ClipEntry entry = clips[index];

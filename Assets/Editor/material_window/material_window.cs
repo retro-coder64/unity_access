@@ -51,6 +51,7 @@ namespace UnityAccess
         {
             try
             {
+                AccessibleEditorStyles.DrawWindowBackground(position);
                 if (topLevel)
                 {
                     HandleTopLevelKeyboard(Event.current);
@@ -86,8 +87,8 @@ namespace UnityAccess
 
         private void DrawTopLevel()
         {
-            EditorGUILayout.LabelField("Accessible Material", EditorStyles.boldLabel);
-            EditorGUILayout.LabelField("Up or Down moves, Enter selects, Escape closes.");
+            AccessibleEditorStyles.LabelField("Accessible Material", EditorStyles.boldLabel);
+            AccessibleEditorStyles.LabelField("Up or Down moves, Enter selects, Escape closes.");
             if (AccessibleControls.Button("Create material", topLevelIndex == 0)) BeginCreate();
             if (AccessibleControls.Button("Edit material", topLevelIndex == 1)) BeginEdit();
         }
@@ -196,8 +197,8 @@ namespace UnityAccess
 
         private void DrawEditor()
         {
-            EditorGUILayout.LabelField(createMode ? "Create Material" : "Edit Material", EditorStyles.boldLabel);
-            EditorGUILayout.LabelField("Up or Down moves, Enter edits or activates, Escape closes.");
+            AccessibleEditorStyles.LabelField(createMode ? "Create Material" : "Edit Material", EditorStyles.boldLabel);
+            AccessibleEditorStyles.LabelField("Up or Down moves, Enter edits or activates, Escape closes.");
             scrollPosition = EditorGUILayout.BeginScrollView(scrollPosition);
             for (int index = 0; index < controls.Count; index++) DrawControl(controls[index], index);
             EditorGUILayout.EndScrollView();
@@ -235,7 +236,7 @@ namespace UnityAccess
 
         private void DrawTextControl(ControlEntry entry, int index, bool selected, string currentValue)
         {
-            Rect row = EditorGUILayout.GetControlRect(false, RowHeight);
+            Rect row = EditorGUILayout.GetControlRect(false, Mathf.Max(RowHeight, AccessibleEditorStyles.RowHeight));
             AccessibleEditorStyles.DrawSelection(row, selected);
             bool editingThisControl = selected && textEdit.IsEditing;
             string displayedValue = editingThisControl ? textEdit.Value : currentValue;

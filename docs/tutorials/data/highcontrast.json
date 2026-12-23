@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 2,
+  "id": "highcontrast",
+  "title": "Using high contrast mode in Unity Access",
+  "description": "Learn how to choose and customise a high contrast theme in unity_access.",
+  "steps": [
+    {
+      "id": "introduction",
+      "title": "Introduction",
+      "content": [
+        "In this tutorial, you will learn how to use high contrast mode in unity_access.",
+        "You will learn how to choose a theme, preview it, customise the colours, change the font size and restore the default settings."
+      ]
+    },
+    {
+      "id": "enable",
+      "title": "Enabling high contrast mode",
+      "content": [
+        "1. In the Unity Editor, open the Unity Access menu and select Accessibility Settings.",
+        "2. Press Tab until you reach the Enable High Contrast checkbox.",
+        "3. If the checkbox is unchecked, press Space to check it."
+      ]
+    },
+    {
+      "id": "settingthemes",
+      "title": "Choosing a theme",
+      "content": [
+        "unity_access has several different themes to choose from.",
+        "- Black on White",
+        "- Yellow on Black",
+        "- Green on Black",
+        "- White on Black",
+        "- Custom",
+        "To choose a theme, select it from the Theme drop-down menu.",
+        "The first colour in the name is the text colour and the second is the background colour. For example, if you choose Yellow on Black, you will have yellow text on a black background."
+      ]
+    },
+    {
+      "id": "preview",
+      "title": "Previewing your theme",
+      "content": [
+        "You can see what your chosen theme looks like in the small preview at the bottom of the panel.",
+        "If you are unsure which theme to use, try selecting a few different themes and see which one you find easiest to read."
+      ]
+    },
+    {
+      "id": "customisations",
+      "title": "Customising your theme",
+      "content": [
+        "You can customise any of the themes. For example, if you like Yellow on Black but find the yellow too bright, you can change just the text colour.",
+        "Each colour has 3 fields. These are red, green and blue, often referred to as RGB. You can enter a number from 0 to 255 in each field. Press Tab to move from one field to the next."
+      ]
+    },
+    {
+      "id": "backgroundcolour",
+      "title": "Changing the background colour",
+      "content": [
+        "The background colour is the colour behind the text in your unity_access panels.",
+        "To change it, go to the Background Colour fields and enter the red, green and blue values for the colour you want.",
+        "For example, for a black background, enter 0 in all 3 fields."
+      ]
+    },
+    {
+      "id": "textcolour",
+      "title": "Changing the text colour",
+      "content": [
+        "To change the colour of the text, go to the Text Colour fields.",
+        "For example, to try a softer shade of yellow, enter 255 for red, 230 for green and 150 for blue.",
+        "Check the preview to see how easy it is to read the text against your chosen background."
+      ]
+    },
+    {
+      "id": "focuscolour",
+      "title": "Changing the focus highlight colour",
+      "content": [
+        "When you move through a panel using your keyboard, an outline shows you which item has focus. You can change the colour of this outline.",
+        "Go to the Focus Highlight Colour fields and enter the values for the colour you want. For example, for a white outline, enter 255 in all 3 fields.",
+        "To try this out, open the Accessible Hierarchy and use the Up and Down Arrow keys to move between objects. The outline should move with you."
+      ]
+    },
+    {
+      "id": "fontsize",
+      "title": "Changing the font size",
+      "content": [
+        "1. In Accessibility Settings, press Tab until you reach the Font Size field.",
+        "2. Press Ctrl+A to select the current value.",
+        "3. Type the font size you want to use and press Tab. For example, try entering 20.",
+        "You can repeat these steps until you find a font size you are comfortable with."
+      ]
+    },
+    {
+      "id": "restorefontsize",
+      "title": "Restoring the default font size",
+      "content": [
+        "If you only want to change the font size back to its default value, use the Restore Font Size button.",
+        "1. In Accessibility Settings, press Tab until you reach the Restore Font Size button.",
+        "2. Press Space to activate it."
+      ]
+    },
+    {
+      "id": "restore",
+      "title": "Restoring the default settings",
+      "content": [
+        "If you have customised your theme and would like to start again, you can restore the default settings.",
+        "1. In Accessibility Settings, press Tab until you reach the Restore Defaults button.",
+        "2. Press Space to activate it.",
+        "You can see what the default settings look like in the preview at the bottom of the panel."
+      ]
+    }
+  ]
+}
